@@ -1,0 +1,62 @@
+@model PFT.Models.ViewModels.AccountFormViewModel
+
+@{
+    ViewData["Title"] = "Нова сметка";
+    var accountTypes = new Dictionary<AccountType, string>
+    {
+        { AccountType.Cash,       "Кеш" },
+        { AccountType.Bank,       "Банкова" },
+        { AccountType.CreditCard, "Кредитна карта" },
+        { AccountType.Savings,    "Спестовна" }
+    };
+}
+
+<h2>Нова сметка</h2>
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" placeholder="напр. ОББ Разплащателна" />
+                <span asp-validation-for="Name" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Type" class="form-label"></label>
+                <select asp-for="Type" class="form-select">
+                    @foreach (var (type, label) in accountTypes)
+                    {
+                        <option value="@((int)type)">@label</option>
+                    }
+                </select>
+                <span asp-validation-for="Type" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Currency" class="form-label"></label>
+                <input asp-for="Currency" class="form-control" placeholder="EUR" maxlength="3" />
+                <span asp-validation-for="Currency" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="InitialBalance" class="form-label"></label>
+                <input asp-for="InitialBalance" class="form-control" type="number" step="0.01" min="0" />
+                <span asp-validation-for="InitialBalance" class="text-danger small"></span>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Създай</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Отказ</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

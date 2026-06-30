@@ -1,0 +1,94 @@
+@model PFT.Models.ViewModels.TransactionFormViewModel
+@using PFT.Models.Enums
+
+@{
+    ViewData["Title"] = "Нова транзакция";
+}
+
+<h2>Нова транзакция</h2>
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create" method="post" id="txForm">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+
+            <div class="mb-3">
+                <label asp-for="Type" class="form-label"></label>
+                <select asp-for="Type" class="form-select" id="typeSelect">
+                    @foreach (SelectListItem item in ViewBag.TransactionTypes)
+                    {
+                        <option value="@item.Value">@item.Text</option>
+                    }
+                </select>
+                <span asp-validation-for="Type" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="AccountId" class="form-label"></label>
+                <select asp-for="AccountId" asp-items="ViewBag.Accounts" class="form-select">
+                    <option value="">— Изберете сметка —</option>
+                </select>
+                <span asp-validation-for="AccountId" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3" id="toAccountGroup" style="display:none">
+                <label asp-for="ToAccountId" class="form-label"></label>
+                <select asp-for="ToAccountId" asp-items="ViewBag.Accounts" class="form-select">
+                    <option value="">— Изберете целева сметка —</option>
+                </select>
+                <span asp-validation-for="ToAccountId" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3" id="categoryGroup">
+                <label asp-for="CategoryId" class="form-label"></label>
+                <select asp-for="CategoryId" asp-items="ViewBag.Categories" class="form-select">
+                    <option value="">— Изберете категория —</option>
+                </select>
+                <span asp-validation-for="CategoryId" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Amount" class="form-label"></label>
+                <input asp-for="Amount" class="form-control" type="number" step="0.01" min="0.01" />
+                <span asp-validation-for="Amount" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Date" class="form-label"></label>
+                <input asp-for="Date" class="form-control" type="date" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                <span asp-validation-for="Date" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Note" class="form-label"></label>
+                <textarea asp-for="Note" class="form-control" rows="2" maxlength="500" placeholder="По желание..."></textarea>
+                <span asp-validation-for="Note" class="text-danger small"></span>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Добави</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Отказ</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@* ReSharper disable once Razor.SectionNotResolved *@
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+    <script>
+        const typeSelect = document.getElementById('typeSelect');
+        const toAccountGroup = document.getElementById('toAccountGroup');
+        const categoryGroup = document.getElementById('categoryGroup');
+
+        function updateVisibility() {
+            const isTransfer = typeSelect.value === '2'; // TransactionType.Transfer = 2
+            toAccountGroup.style.display = isTransfer ? '' : 'none';
+            categoryGroup.style.display  = isTransfer ? 'none' : '';
+        }
+
+        typeSelect.addEventListener('change', updateVisibility);
+        updateVisibility();
+    </script>
+}

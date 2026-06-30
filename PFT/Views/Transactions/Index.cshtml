@@ -1,0 +1,140 @@
+@model PFT.Models.ViewModels.PagedResult<PFT.Models.Entities.Transaction>
+@using PFT.Models.Enums
+
+@{
+    ViewData["Title"] = "Транзакции";
+    var filter = ViewBag.Filter as PFT.Models.ViewModels.TransactionFilterViewModel
+                 ?? new PFT.Models.ViewModels.TransactionFilterViewModel();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Транзакции</h2>
+    <a asp-action="Create" class="btn btn-primary">+ Нова транзакция</a>
+</div>
+
+<!-- Filter form -->
+<form asp-action="Index" method="get" class="card card-body mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-2">
+            <label class="form-label">От дата</label>
+            <input type="date" name="DateFrom" value="@filter.DateFrom?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">До дата</label>
+            <input type="date" name="DateTo" value="@filter.DateTo?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Сметка</label>
+            <select name="AccountId" class="form-select form-select-sm">
+                <option value="">— Всички —</option>
+                @foreach (SelectListItem item in ViewBag.Accounts)
+                {
+                    <option value="@item.Value" selected="@(item.Value == filter.AccountId?.ToString())">@item.Text</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Категория</label>
+            <select name="CategoryId" class="form-select form-select-sm">
+                <option value="">— Всички —</option>
+                @foreach (SelectListItem item in ViewBag.Categories)
+                {
+                    <option value="@item.Value" selected="@(item.Value == filter.CategoryId?.ToString())">@item.Text</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Тип</label>
+            <select name="Type" class="form-select form-select-sm">
+                <option value="">— Всички —</option>
+                <option value="0" selected="@(filter.Type == TransactionType.Income)">Приход</option>
+                <option value="1" selected="@(filter.Type == TransactionType.Expense)">Разход</option>
+                <option value="2" selected="@(filter.Type == TransactionType.Transfer)">Превод</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-1">
+            <button type="submit" class="btn btn-sm btn-secondary">Филтрирай</button>
+            <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Изчисти</a>
+        </div>
+    </div>
+</form>
+
+<!-- Results table -->
+@if (!Model.Items.Any())
+{
+    <div class="alert alert-info">Няма транзакции по зададените критерии.</div>
+}
+else
+{
+    <table class="table table-hover table-sm">
+        <thead class="table-light">
+            <tr>
+                <th>Дата</th>
+                <th>Тип</th>
+                <th>Сметка</th>
+                <th>Категория</th>
+                <th class="text-end">Сума</th>
+                <th>Бележка</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var tx in Model.Items)
+            {
+                var amountClass = tx.Type == TransactionType.Income ? "text-success" : tx.Type == TransactionType.Expense ? "text-danger" : "text-primary";
+                var sign = tx.Type == TransactionType.Income ? "+" : tx.Type == TransactionType.Expense ? "-" : "↔";
+                var typeName = tx.Type switch
+                {
+                    TransactionType.Income   => "Приход",
+                    TransactionType.Expense  => "Разход",
+                    TransactionType.Transfer => "Превод",
+                    _                        => tx.Type.ToString()
+                };
+                <tr>
+                    <td>@tx.Date.ToString("dd.MM.yyyy")</td>
+                    <td><span class="badge @(tx.Type == TransactionType.Income ? "bg-success" : tx.Type == TransactionType.Expense ? "bg-danger" : "bg-primary")">@typeName</span></td>
+                    <td>
+                        @tx.Account.Name
+                        @if (tx.ToAccount != null)
+                        {
+                            <span class="text-muted"> → @tx.ToAccount.Name</span>
+                        }
+                    </td>
+                    <td>@(tx.Category?.Name ?? "-")</td>
+                    <td class="text-end @amountClass fw-semibold">@sign @tx.Amount.ToString("N2")</td>
+                    <td class="text-muted small">@(string.IsNullOrWhiteSpace(tx.Note) ? "-" : tx.Note)</td>
+                    <td class="d-flex gap-1">
+                        <a asp-action="Edit" asp-route-id="@tx.Id" class="btn btn-sm btn-outline-secondary">✏️</a>
+                        <form asp-action="Delete" asp-route-id="@tx.Id" method="post" class="d-inline"
+                              onsubmit="return confirm('Изтриване на транзакцията?')">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-outline-danger">🗑</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <!-- Pagination -->
+    @if (Model.TotalPages > 1)
+    {
+        <nav>
+            <ul class="pagination pagination-sm">
+                <li class="page-item @(!Model.HasPreviousPage ? "disabled" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@(Model.Page - 1)">‹</a>
+                </li>
+                @for (int i = 1; i <= Model.TotalPages; i++)
+                {
+                    <li class="page-item @(i == Model.Page ? "active" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-page="@i">@i</a>
+                    </li>
+                }
+                <li class="page-item @(!Model.HasNextPage ? "disabled" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@(Model.Page + 1)">›</a>
+                </li>
+            </ul>
+        </nav>
+    }
+    <p class="text-muted small">Общо @Model.TotalCount транзакции</p>
+}

@@ -1,0 +1,45 @@
+@model PFT.Models.ViewModels.BudgetFormViewModel
+
+@{
+    ViewData["Title"] = "Редактиране на бюджет";
+}
+
+<h2>Редактиране на бюджет</h2>
+
+<div class="row">
+    <div class="col-md-5">
+        <form asp-action="Edit" asp-route-id="@ViewBag.BudgetId" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Категория</label>
+                <input class="form-control bg-light" value="@ViewBag.CategoryName" readonly />
+                <input type="hidden" asp-for="CategoryId" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Период</label>
+                <input class="form-control bg-light" value="@ViewBag.MonthYearDisplay" readonly />
+                <input type="hidden" asp-for="Month" />
+                <input type="hidden" asp-for="Year" />
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="MonthlyLimit" class="form-label fw-semibold"></label>
+                <input asp-for="MonthlyLimit" class="form-control" type="number" step="0.01" min="0.01" />
+                <span asp-validation-for="MonthlyLimit" class="text-danger small"></span>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Запази</button>
+                <a asp-action="Index" asp-route-month="@Model.Month" asp-route-year="@Model.Year"
+                   class="btn btn-outline-secondary">Отказ</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

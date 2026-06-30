@@ -1,0 +1,62 @@
+@model PFT.Models.ViewModels.AccountFormViewModel
+@using PFT.Models.Enums
+
+@{
+    ViewData["Title"] = "Редактиране на сметка";
+    var accountTypes = new Dictionary<AccountType, string>
+    {
+        { AccountType.Cash,       "Кеш" },
+        { AccountType.Bank,       "Банкова" },
+        { AccountType.CreditCard, "Кредитна карта" },
+        { AccountType.Savings,    "Спестовна" }
+    };
+}
+
+<h2>Редактиране на сметка</h2>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="alert alert-info">
+            Текущ баланс: <strong>@ViewBag.CurrentBalance?.ToString("N2")</strong>
+            (Балансът се управлява чрез транзакциите — не може да се промени директно.)
+        </div>
+
+        <form asp-action="Edit" asp-route-id="@ViewBag.AccountId" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Type" class="form-label"></label>
+                <select asp-for="Type" class="form-select">
+                    @foreach (var (type, label) in accountTypes)
+                    {
+                        <option value="@((int)type)">@label</option>
+                    }
+                </select>
+                <span asp-validation-for="Type" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Currency" class="form-label"></label>
+                <input asp-for="Currency" class="form-control" maxlength="3" />
+                <span asp-validation-for="Currency" class="text-danger small"></span>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Запази</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Отказ</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@* ReSharper disable once Razor.SectionNotResolved *@
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

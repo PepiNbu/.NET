@@ -1,0 +1,193 @@
+@model PFT.Models.ViewModels.DashboardViewModel
+@using PFT.Models.Enums
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Табло";
+    var monthName = new DateTime(Model.CurrentYear, Model.CurrentMonth, 1)
+                        .ToString("MMMM yyyy", new CultureInfo("bg-BG"));
+}
+
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h2 class="mb-0 fw-bold">Табло</h2>
+        <p class="text-muted mb-0 small"><i class="fa-solid fa-calendar-day me-1"></i>@monthName</p>
+    </div>
+    <a asp-controller="Transactions" asp-action="Create" class="btn btn-primary">
+        <i class="fa-solid fa-plus me-1"></i> Нова транзакция
+    </a>
+</div>
+
+<!-- Stat cards -->
+<div class="row g-3 mb-4">
+    @if (!Model.BalanceByCurrency.Any())
+    {
+        <div class="col-12">
+            <div class="alert alert-info rounded-3">
+                <i class="fa-solid fa-circle-info me-2"></i>
+                Нямате сметки. <a asp-controller="Accounts" asp-action="Create" class="alert-link">Добавете първата си сметка.</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        @foreach (var (currency, balance) in Model.BalanceByCurrency)
+        {
+            <div class="col-md-4">
+                <div class="stat-card stat-card-balance">
+                    <div class="stat-card-label">
+                        <i class="fa-solid fa-landmark me-1"></i>Общ баланс (@currency)
+                    </div>
+                    <div class="stat-card-value @(balance < 0 ? "text-danger" : "")">
+                        @balance.ToString("N2") <span class="stat-card-currency">@currency</span>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+
+    <div class="col-md-4">
+        <div class="stat-card stat-card-income">
+            <div class="stat-card-label">
+                <i class="fa-solid fa-arrow-trend-up me-1"></i>Приходи — @monthName
+            </div>
+            <div class="stat-card-value">
+                +@Model.MonthlyIncome.ToString("N2")
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="stat-card stat-card-expense">
+            <div class="stat-card-label">
+                <i class="fa-solid fa-arrow-trend-down me-1"></i>Разходи — @monthName
+            </div>
+            <div class="stat-card-value">
+                -@Model.MonthlyExpenses.ToString("N2")
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Recent transactions -->
+    <div class="col-lg-7">
+        <div class="card border-0 h-100" style="box-shadow: var(--pft-shadow-card); border-radius: var(--pft-radius);">
+            <div class="card-header border-0 d-flex justify-content-between align-items-center py-3 px-4"
+                 style="background: transparent;">
+                <span class="fw-bold">
+                    <i class="fa-solid fa-clock-rotate-left me-2 text-primary"></i>Последни транзакции
+                </span>
+                <a asp-controller="Transactions" asp-action="Index" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                    Всички <i class="fa-solid fa-chevron-right ms-1 small"></i>
+                </a>
+            </div>
+            <div class="card-body p-0">
+                @if (!Model.RecentTransactions.Any())
+                {
+                    <div class="text-center py-5 text-muted">
+                        <i class="fa-solid fa-receipt fa-2x mb-2 d-block opacity-25"></i>
+                        Няма транзакции.
+                        <a asp-controller="Transactions" asp-action="Create">Добавете първата.</a>
+                    </div>
+                }
+                else
+                {
+                    <table class="table table-hover mb-0">
+                        <tbody>
+                            @foreach (var tx in Model.RecentTransactions)
+                            {
+                                var amountClass = tx.Type == TransactionType.Income ? "text-success" : tx.Type == TransactionType.Expense ? "text-danger" : "text-primary";
+                                var sign = tx.Type == TransactionType.Income ? "+" : tx.Type == TransactionType.Expense ? "-" : "↔";
+                                var icon = tx.Type == TransactionType.Income
+                                    ? "fa-circle-arrow-up text-success"
+                                    : tx.Type == TransactionType.Expense
+                                        ? "fa-circle-arrow-down text-danger"
+                                        : "fa-right-left text-primary";
+                                <tr>
+                                    <td class="ps-4 py-3">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <span class="tx-icon">
+                                                <i class="fa-solid @icon fa-lg"></i>
+                                            </span>
+                                            <div>
+                                                <div class="fw-semibold small">@(tx.Category?.Name ?? "Превод")</div>
+                                                <div class="text-muted" style="font-size:.78rem;">
+                                                    @tx.Account.Name · @tx.Date.ToString("dd.MM.yyyy")
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-end pe-4 align-middle">
+                                        <span class="@amountClass fw-bold">@sign @tx.Amount.ToString("N2")</span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Budget progress -->
+    <div class="col-lg-5">
+        <div class="card border-0 h-100" style="box-shadow: var(--pft-shadow-card); border-radius: var(--pft-radius);">
+            <div class="card-header border-0 d-flex justify-content-between align-items-center py-3 px-4"
+                 style="background: transparent;">
+                <span class="fw-bold">
+                    <i class="fa-solid fa-bullseye me-2 text-warning"></i>Бюджети — @monthName
+                </span>
+                <a asp-controller="Budgets" asp-action="Index" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                    Всички <i class="fa-solid fa-chevron-right ms-1 small"></i>
+                </a>
+            </div>
+            <div class="card-body px-4">
+                @if (!Model.BudgetSummaries.Any())
+                {
+                    <div class="text-center py-4 text-muted">
+                        <i class="fa-solid fa-bullseye fa-2x mb-2 d-block opacity-25"></i>
+                        Няма бюджети за този месец.
+                        <a asp-controller="Budgets" asp-action="Create">Добавете бюджет.</a>
+                    </div>
+                }
+                else
+                {
+                    @foreach (var b in Model.BudgetSummaries)
+                    {
+                        var pct = (int)b.ProgressPercent;
+                        var barColor = b.ProgressPercent >= 100 ? "#ef4444"
+                                     : b.ProgressPercent >= 80  ? "#f59e0b"
+                                                                 : "#6366f1";
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="small fw-semibold">@b.Budget.Category.Name</span>
+                                <span class="small text-muted">
+                                    @b.Spent.ToString("N2") / @b.Budget.MonthlyLimit.ToString("N2")
+                                </span>
+                            </div>
+                            <div class="progress" style="height: 10px; border-radius: 999px; background: #e2e8f0;">
+                                <div class="progress-bar" role="progressbar"
+                                     style="width: @pct%; background: @barColor; border-radius: 999px;"
+                                     aria-valuenow="@pct" aria-valuemin="0" aria-valuemax="100">
+                                </div>
+                            </div>
+                            @if (b.ProgressPercent >= 100)
+                            {
+                                <div class="text-danger small mt-1">
+                                    <i class="fa-solid fa-triangle-exclamation me-1"></i>Бюджетът е надвишен!
+                                </div>
+                            }
+                            else if (b.ProgressPercent >= 80)
+                            {
+                                <div class="text-warning small mt-1">
+                                    <i class="fa-solid fa-circle-exclamation me-1"></i>Наближавате лимита (@pct%)
+                                </div>
+                            }
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>

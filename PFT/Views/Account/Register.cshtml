@@ -1,0 +1,216 @@
+@model PFT.Models.ViewModels.RegisterViewModel
+
+@{
+    ViewData["Title"] = "Регистрация";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Регистрация — PFT</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+</head>
+<body class="auth-wrapper">
+
+<div class="auth-split-card">
+
+    <!-- Left panel — branding -->
+    <div class="auth-split-left d-none d-md-flex">
+        <div class="auth-split-left-inner">
+            <div class="auth-logo mb-4">
+                <span class="auth-logo-icon">💰</span>
+                <span class="auth-logo-text">PFT</span>
+            </div>
+            <h2 class="text-white fw-bold mb-2">Започни сега</h2>
+            <p class="text-white-50 mb-4">Регистрацията отнема само минута.</p>
+            <ul class="auth-features list-unstyled">
+                <li><i class="fa-solid fa-shield-halved me-2"></i>Сигурен и личен акаунт</li>
+                <li><i class="fa-solid fa-wallet me-2"></i>Неограничени сметки и категории</li>
+                <li><i class="fa-solid fa-tags me-2"></i>Персонализирани категории</li>
+                <li><i class="fa-solid fa-calendar-check me-2"></i>Месечни бюджети и цели</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Right panel — form -->
+    <div class="auth-split-right">
+        <div class="auth-logo d-flex d-md-none mb-3">
+            <span class="auth-logo-icon">💰</span>
+            <span class="auth-logo-text">Personal Finance Tracker</span>
+        </div>
+        <h2 class="auth-title">Създай акаунт</h2>
+        <p class="auth-subtitle">Безплатно. Завинаги.</p>
+
+        <form asp-action="Register" method="post">
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="All" class="alert alert-danger rounded-3 py-2" role="alert"></div>
+
+            <div class="mb-3">
+                <label asp-for="FullName" class="form-label fw-semibold small"></label>
+                <div class="input-group">
+                    <span class="input-group-text bg-transparent border-end-0">
+                        <i class="fa-solid fa-user text-muted"></i>
+                    </span>
+                    <input asp-for="FullName" class="form-control border-start-0 ps-0" placeholder="Иван Иванов" autocomplete="name" />
+                </div>
+                <span asp-validation-for="FullName" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label fw-semibold small"></label>
+                <div class="input-group">
+                    <span class="input-group-text bg-transparent border-end-0">
+                        <i class="fa-solid fa-envelope text-muted"></i>
+                    </span>
+                    <input asp-for="Email" class="form-control border-start-0 ps-0" placeholder="example@email.com" autocomplete="email" />
+                </div>
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-2">
+                <label asp-for="Password" class="form-label fw-semibold small"></label>
+                <div class="input-group">
+                    <span class="input-group-text bg-transparent border-end-0">
+                        <i class="fa-solid fa-lock text-muted"></i>
+                    </span>
+                    <input asp-for="Password" id="regPassword" class="form-control border-start-0 border-end-0 ps-0" placeholder="••••••" autocomplete="new-password" />
+                    <button type="button" class="input-group-text bg-transparent border-start-0 toggle-pw" data-target="regPassword" tabindex="-1">
+                        <i class="fa-solid fa-eye text-muted"></i>
+                    </button>
+                </div>
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+
+            <!-- Password strength bar -->
+            <div class="mb-3">
+                <div class="progress" style="height: 5px;">
+                    <div id="strength-bar" class="progress-bar" role="progressbar" style="width: 0%; transition: width .3s, background-color .3s;"></div>
+                </div>
+                <div class="d-flex justify-content-between mt-1">
+                    <span id="strength-label" class="small text-muted"></span>
+                </div>
+            </div>
+
+            <!-- Password requirements -->
+            <div id="password-requirements" class="mb-3 p-2 rounded-3 border small" style="background:#f8f9fa;">
+                <div class="mb-1 fw-semibold text-muted">Изисквания към паролата:</div>
+                <div id="req-length"  class="text-danger"><i class="fa-solid fa-xmark me-1"></i>Поне 6 символа</div>
+                <div id="req-upper"   class="text-danger"><i class="fa-solid fa-xmark me-1"></i>Поне 1 главна буква (A-Z)</div>
+                <div id="req-digit"   class="text-danger"><i class="fa-solid fa-xmark me-1"></i>Поне 1 цифра (0-9)</div>
+                <div id="req-special" class="text-danger"><i class="fa-solid fa-xmark me-1"></i>Поне 1 специален символ (!@@#$...)</div>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="ConfirmPassword" class="form-label fw-semibold small"></label>
+                <div class="input-group">
+                    <span class="input-group-text bg-transparent border-end-0">
+                        <i class="fa-solid fa-lock text-muted"></i>
+                    </span>
+                    <input asp-for="ConfirmPassword" id="regConfirmPassword" class="form-control border-start-0 border-end-0 ps-0" placeholder="••••••" autocomplete="new-password" />
+                    <button type="button" class="input-group-text bg-transparent border-start-0 toggle-pw" data-target="regConfirmPassword" tabindex="-1">
+                        <i class="fa-solid fa-eye text-muted"></i>
+                    </button>
+                </div>
+                <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                <div id="confirm-match" class="small mt-1"></div>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+                <i class="fa-solid fa-user-plus me-2"></i>Регистрирай се
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            Вече имаш акаунт?
+            <a asp-controller="Account" asp-action="Login">Влез</a>
+        </div>
+    </div>
+</div>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+<script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+<script>
+    const pwInput        = document.getElementById('regPassword');
+    const confirmInput   = document.getElementById('regConfirmPassword');
+    const strengthBar    = document.getElementById('strength-bar');
+    const strengthLabel  = document.getElementById('strength-label');
+    const confirmMatch   = document.getElementById('confirm-match');
+    const reqLength      = document.getElementById('req-length');
+    const reqUpper       = document.getElementById('req-upper');
+    const reqDigit       = document.getElementById('req-digit');
+    const reqSpecial     = document.getElementById('req-special');
+
+    function setReq(el, met) {
+        const icon = el.querySelector('i');
+        el.classList.toggle('text-success', met);
+        el.classList.toggle('text-danger',  !met);
+        icon.classList.toggle('fa-check', met);
+        icon.classList.toggle('fa-xmark',  !met);
+    }
+
+    function calcStrength(val) {
+        let score = 0;
+        if (val.length >= 6)          score++;
+        if (val.length >= 10)         score++;
+        if (/[A-Z]/.test(val))        score++;
+        if (/\d/.test(val))           score++;
+        if (/[^a-zA-Z\d]/.test(val))  score++;
+        return score; // 0-5
+    }
+
+    const strengthLevels = [
+        { pct: 0,   color: '',          label: '' },
+        { pct: 20,  color: '#ef4444',   label: 'Много слаба' },
+        { pct: 40,  color: '#f97316',   label: 'Слаба' },
+        { pct: 60,  color: '#eab308',   label: 'Средна' },
+        { pct: 80,  color: '#22c55e',   label: 'Силна' },
+        { pct: 100, color: '#16a34a',   label: 'Много силна' },
+    ];
+
+    pwInput.addEventListener('input', () => {
+        const val = pwInput.value;
+
+        setReq(reqLength,  val.length >= 6);
+        setReq(reqUpper,   /[A-Z]/.test(val));
+        setReq(reqDigit,   /\d/.test(val));
+        setReq(reqSpecial, /[^a-zA-Z\d]/.test(val));
+
+        const score  = calcStrength(val);
+        const level  = strengthLevels[score];
+        strengthBar.style.width           = level.pct + '%';
+        strengthBar.style.backgroundColor = level.color;
+        strengthLabel.textContent         = level.label;
+        strengthLabel.style.color         = level.color;
+
+        checkConfirm();
+    });
+
+    function checkConfirm() {
+        if (!confirmInput.value) { confirmMatch.textContent = ''; return; }
+        const match = pwInput.value === confirmInput.value;
+        confirmMatch.textContent  = match ? '✔ Паролите съвпадат' : '✖ Паролите не съвпадат';
+        confirmMatch.style.color  = match ? '#16a34a' : '#ef4444';
+    }
+
+    confirmInput.addEventListener('input', checkConfirm);
+
+    document.querySelectorAll('.toggle-pw').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const input = document.getElementById(btn.dataset.target);
+            const icon  = btn.querySelector('i');
+            const shown = input.type === 'text';
+            input.type  = shown ? 'password' : 'text';
+            icon.classList.toggle('fa-eye',      shown);
+            icon.classList.toggle('fa-eye-slash', !shown);
+        });
+    });
+</script>
+</body>
+</html>

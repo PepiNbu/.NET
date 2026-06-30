@@ -1,0 +1,88 @@
+@model IEnumerable<PFT.Models.ViewModels.BudgetProgressViewModel>
+
+@{
+    ViewData["Title"] = "Бюджети";
+    int month = ViewBag.Month;
+    int year  = ViewBag.Year;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Бюджети</h2>
+    <a asp-action="Create" asp-route-month="@month" asp-route-year="@year" class="btn btn-primary">+ Нов бюджет</a>
+</div>
+
+<!-- Month navigation -->
+<div class="d-flex align-items-center gap-3 mb-4">
+    <a asp-action="Index" asp-route-month="@ViewBag.PrevMonth" asp-route-year="@ViewBag.PrevYear"
+       class="btn btn-sm btn-outline-secondary">‹ Предишен</a>
+    <h5 class="mb-0">@ViewBag.MonthName</h5>
+    <a asp-action="Index" asp-route-month="@ViewBag.NextMonth" asp-route-year="@ViewBag.NextYear"
+       class="btn btn-sm btn-outline-secondary">Следващ ›</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        Няма бюджети за @ViewBag.MonthName.
+        <a asp-action="Create">Добавете бюджет.</a>
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var b in Model)
+        {
+            var pct = (int)b.ProgressPercent;
+            var cardBorder = b.StatusClass == "danger" ? "border-danger" : b.StatusClass == "warning" ? "border-warning" : "";
+
+            <div class="col-md-6 col-lg-4">
+                <div class="card shadow-sm border-0 @cardBorder h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h6 class="mb-0">@b.Budget.Category.Icon @b.Budget.Category.Name</h6>
+                            <div class="d-flex gap-1">
+                                <a asp-action="Edit" asp-route-id="@b.Budget.Id"
+                                   class="btn btn-sm btn-outline-secondary">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </a>
+                                <form asp-action="Delete" asp-route-id="@b.Budget.Id" method="post"
+                                      onsubmit="return confirm('Изтриване на бюджета?')">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div class="progress mb-2" style="height: 12px;">
+                            <div class="progress-bar bg-@b.StatusClass"
+                                 role="progressbar"
+                                 style="width: @pct%"
+                                 aria-valuenow="@pct" aria-valuemin="0" aria-valuemax="100">
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between small">
+                            <span class="text-muted">Изразходвано: <strong>@b.Spent.ToString("N2")</strong></span>
+                            <span class="text-muted">Лимит: <strong>@b.Budget.MonthlyLimit.ToString("N2")</strong></span>
+                        </div>
+                        <div class="small mt-1 d-flex justify-content-between">
+                            <span>Остават: <strong>@b.Remaining.ToString("N2")</strong></span>
+                            <span class="text-muted">Използвано: @pct%</span>
+                        </div>
+
+                        @if (b.ProgressPercent >= 100)
+                        {
+                            <div class="alert alert-danger py-1 px-2 mt-2 mb-0 small">⚠ Бюджетът е надвишен!</div>
+                        }
+                        else if (b.ProgressPercent >= 80)
+                        {
+                            <div class="alert alert-warning py-1 px-2 mt-2 mb-0 small">⚠ Наближавате лимита!</div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

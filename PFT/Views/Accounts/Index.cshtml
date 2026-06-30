@@ -1,0 +1,51 @@
+@model IEnumerable<PFT.Models.Entities.Account>
+@using PFT.Models.Enums
+
+@{
+    ViewData["Title"] = "Сметки";
+    var typeLabels = new Dictionary<AccountType, string>
+    {
+        { AccountType.Cash,       "Кеш" },
+        { AccountType.Bank,       "Банкова" },
+        { AccountType.CreditCard, "Кредитна карта" },
+        { AccountType.Savings,    "Спестовна" }
+    };
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Сметки</h2>
+    <a asp-action="Create" class="btn btn-primary">+ Нова сметка</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Нямате добавени сметки. <a asp-action="Create">Добавете първата си сметка.</a></div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+        @foreach (var account in Model)
+        {
+            <div class="col">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title">@account.Name</h5>
+                        <p class="text-muted mb-1">@typeLabels[account.Type]</p>
+                        <h4 class="@(account.Balance < 0 ? "text-danger" : "text-success")">
+                            @account.Balance.ToString("N2") @account.Currency
+                        </h4>
+                    </div>
+                    <div class="card-footer d-flex gap-2">
+                        <a asp-action="Edit" asp-route-id="@account.Id" class="btn btn-sm btn-outline-secondary">Редактирай</a>
+                        <form asp-action="Delete" asp-route-id="@account.Id" method="post"
+                              data-name="@account.Name"
+                              onsubmit="return confirm('Изтриване на сметка &quot;' + this.dataset.name + '&quot;?')">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Изтрий</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

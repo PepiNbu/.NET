@@ -1,0 +1,116 @@
+@model PFT.Models.ViewModels.LoginViewModel
+
+@{
+    ViewData["Title"] = "Вход";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Вход — PFT</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+</head>
+<body class="auth-wrapper">
+
+<div class="auth-split-card">
+
+    <!-- Left panel — branding -->
+    <div class="auth-split-left d-none d-md-flex">
+        <div class="auth-split-left-inner">
+            <div class="auth-logo mb-4">
+                <span class="auth-logo-icon">💰</span>
+                <span class="auth-logo-text">PFT</span>
+            </div>
+            <h2 class="text-white fw-bold mb-2">Personal Finance Tracker</h2>
+            <p class="text-white-50 mb-4">Управлявай финансите си умно и лесно.</p>
+            <ul class="auth-features list-unstyled">
+                <li><i class="fa-solid fa-chart-line me-2"></i>Проследявай приходи и разходи</li>
+                <li><i class="fa-solid fa-bullseye me-2"></i>Задавай месечни бюджети</li>
+                <li><i class="fa-solid fa-chart-pie me-2"></i>Виж детайлни репорти</li>
+                <li><i class="fa-solid fa-arrow-right-arrow-left me-2"></i>Управлявай множество сметки</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Right panel — form -->
+    <div class="auth-split-right">
+        <div class="auth-logo d-flex d-md-none mb-3">
+            <span class="auth-logo-icon">💰</span>
+            <span class="auth-logo-text">Personal Finance Tracker</span>
+        </div>
+        <h2 class="auth-title">Добре дошли!</h2>
+        <p class="auth-subtitle">Влезте в своя акаунт</p>
+
+        <form asp-action="Login" method="post">
+            <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="All" class="alert alert-danger rounded-3 py-2" role="alert"></div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label fw-semibold small"></label>
+                <div class="input-group">
+                    <span class="input-group-text bg-transparent border-end-0">
+                        <i class="fa-solid fa-envelope text-muted"></i>
+                    </span>
+                    <input asp-for="Email" class="form-control border-start-0 ps-0" placeholder="example@email.com" autocomplete="email" />
+                </div>
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <div class="d-flex justify-content-between">
+                    <label asp-for="Password" class="form-label fw-semibold small mb-1"></label>
+                    <span class="small text-muted" style="cursor:default" title="Функцията не е налична в момента">Забравена парола?</span>
+                </div>
+                <div class="input-group">
+                    <span class="input-group-text bg-transparent border-end-0">
+                        <i class="fa-solid fa-lock text-muted"></i>
+                    </span>
+                    <input asp-for="Password" id="loginPassword" class="form-control border-start-0 border-end-0 ps-0" placeholder="••••••" autocomplete="current-password" />
+                    <button type="button" class="input-group-text bg-transparent border-start-0 toggle-pw" data-target="loginPassword" tabindex="-1">
+                        <i class="fa-solid fa-eye text-muted"></i>
+                    </button>
+                </div>
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-4 form-check">
+                <input asp-for="RememberMe" class="form-check-input" />
+                <label asp-for="RememberMe" class="form-check-label small"></label>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+                <i class="fa-solid fa-right-to-bracket me-2"></i>Влез
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            Нямаш акаунт?
+            <a asp-controller="Account" asp-action="Register">Регистрирай се</a>
+        </div>
+    </div>
+</div>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+<script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+<script>
+    document.querySelectorAll('.toggle-pw').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const input = document.getElementById(btn.dataset.target);
+            const icon  = btn.querySelector('i');
+            const shown = input.type === 'text';
+            input.type  = shown ? 'password' : 'text';
+            icon.classList.toggle('fa-eye',      shown);
+            icon.classList.toggle('fa-eye-slash', !shown);
+        });
+    });
+</script>
+</body>
+</html>
